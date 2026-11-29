@@ -593,9 +593,27 @@
         const q = document.getElementById("followupQuestionInput").value.trim();
         if (!q) return;
         const box = document.getElementById("followupAnswerBox");
+        const evGrid = document.getElementById("ragEvidenceGrid");
         box.classList.remove("hidden");
-        box.textContent = "Querying MedVision-7B on RTX 4080...";
-                    const evGrid = document.getElementById("ragEvidenceGrid");
+        box.textContent = "Querying MedVision-7B + 175k RAG on RTX 4080...";
+        if (evGrid) { evGrid.classList.add("hidden"); evGrid.innerHTML = ""; }
+        try {
+          const patientMeta = `${document.getElementById("inAge").value}yo ${document.getElementById("inSex").value}, SpO2 ${document.getElementById("inSpo2").value}, History: ${document.getElementById("inHistory").value}`;
+          const draftCtx = (typeof rawAiDraft !== "undefined" && rawAiDraft) ? rawAiDraft : "No active scan yet.";
+          const primFind = (typeof currentStudy !== "undefined" && currentStudy && currentStudy.primary_finding) ? currentStudy.primary_finding : "";
+          const r = await fetch("http://127.0.0.1:8000/api/v1/clinical/followup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              question: q,
+              study_context: `Patient: ${patientMeta}. Active Scan Impression: ${draftCtx}`,
+              primary_finding: primFind,
+              impression: draftCtx
+            })
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const d = await r.json();
+          box.textContent = d.answer || "No answer returned.";
           if (evGrid && Array.isArray(d.evidence) && d.evidence.length > 0) {
             evGrid.classList.remove("hidden");
             evGrid.innerHTML = d.evidence.map(ev =>
@@ -604,21 +622,8 @@
               `<div>${String(ev.snippet || "").slice(0, 180).replace(/</g,"&lt;")}...</div></div>`
             ).join("");
           } else if (evGrid) { evGrid.classList.add("hidden"); }
-        try {
-          const r = await fetch("http://127.0.0.1:8000/api/v1/clinical/followup", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              question: q,
-              context: rawAiDraft || "No active scan yet.",
-              study_id: currentStudy.study_id,
-              patient_info: `${document.getElementById("inAge").value}yo ${document.getElementById("inSex").value}, SpO2 ${document.getElementById("inSpo2").value}, History: ${document.getElementById("inHistory").value}`
-            })
-          });
-          const d = await r.json();
-          box.textContent = d.answer;
         } catch (err) {
-          box.textContent = "Backend unreachable on http://127.0.0.1:8000.";
+          box.textContent = "Backend unreachable or error on http://127.0.0.1:8000: " + err.message;
         }
       });
 
