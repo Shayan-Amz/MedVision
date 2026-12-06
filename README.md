@@ -1,5 +1,7 @@
 ﻿# MedVision & Clinical LLM Studio (v4.0)
 
+[[https://zenodo.org/badge/DOI/10.5281/zenodo.24906252.svg]](https://doi.org/10.5281/zenodo.24906252) &nbsp; **[Read the 8-Page Technical Preprint (PDF / DOI)](https://doi.org/10.5281/zenodo.24906252)**
+
 > **A Modular Multimodal Clinical AI Suite for Thoracic Radiology Triage, Explainable Anatomical Segmentation, Dual-Adapter 7B Clinical Synthesis, and Disclosed Train-Bank 175k Medical RAG — Running Concurrently in `6.52 GB` VRAM on a Single Consumer Laptop GPU.**
 
 **Quick Navigation:** [1. Executive Summary](#1-executive-summary--biostatistical-significance-pre-submission-ready) | [2. Ablations](#2-controlled-ablation-studies-identical-splits) | [4. Figures](#4-empirical-figures-300-dpi) | [6. Limitations](#6-transparent-scientific-limitations--future-work) | [8. Quick Start & Reproducibility](#8-quick-start--reproducibility-windows--linux--cuda)
